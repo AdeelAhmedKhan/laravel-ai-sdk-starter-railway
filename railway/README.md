@@ -9,7 +9,7 @@ Zero required env vars at deploy.
 - **app** — Laravel 13.40.0 + AI SDK 1.3.0 on PHP 8.5.13 (digest pinned)
   (Dockerfile pin), php-fpm + nginx. Public.
 - **Postgres** — custom image (official postgres:18.7 pinned by
-  digest + pgvector 0.8.7 from PGDG), SSL on by default on fresh
+  digest + pgvector 1.0.0 compiled from the official v1.0.0 tag), SSL on by default on fresh
   deploys, private network, persistent volume.
 
 ## Variables
@@ -50,7 +50,7 @@ cases) — see `docs/local-test-2026-11-10.md`.
 Live-verified on Railway 2026-11-25 (PHP 8.5.13, Laravel 13.40.0,
 AI SDK 1.3.0): fresh zero-input deploy, app and Postgres Online,
 `/api/health` returns db ok with pgsql, `/api/ai/demo` reports
-configured false with no key. Postgres 18.7 with pgvector 0.8.7:
+configured false with no key. Postgres 18.7 with pgvector 1.0.0:
 TLS 1.3 over a required-SSL connection, SHOW ssl on,
 nearest-neighbour order correct.
 

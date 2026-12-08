@@ -19,7 +19,7 @@ SDK).
 | PHP | **8.5.12** (exact, Dockerfile pin) | endoflife.date, 2026-11-10 |
 | Laravel | **13.40.0** (exact) | Packagist, 2026-11-10 |
 | Laravel AI SDK | **1.3.0** (exact) | Packagist, 2026-11-10 |
-| Postgres | **18.7** + **pgvector 0.8.7** (exact, Dockerfile pin) | Docker Hub + PGDG, 2026-11-20 |
+| Postgres | **18.7** + **pgvector 1.0.0** (exact, Dockerfile build gate; compiled from the official v1.0.0 tag) | Docker Hub + pgvector v1.0.0 tag, 2026-12-08 |
 | Web server | nginx + php-fpm (Alpine) | — |
 
 Why a Dockerfile and not Railpack/Nixpacks: only a Dockerfile

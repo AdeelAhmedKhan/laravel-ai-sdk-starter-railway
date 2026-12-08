@@ -7,7 +7,7 @@ SDK on Railway; keep it runnable, minimal, and honest.
 ## Stack (pinned — do not bump majors casually)
 
 PHP **8.5.13** (digest pinned, via `php:8.5.13-fpm-alpine@sha256:087c0ac7…` in the Dockerfile)
-+ Laravel **13.40.0** + Laravel AI SDK **1.3.0** + PostgreSQL 18.7 + pgvector 0.8.7
++ Laravel **13.40.0** + Laravel AI SDK **1.3.0** + PostgreSQL 18.7 + pgvector 1.0.0 (built from the official v1.0.0 tag; PGDG had no 1.0.0 package on 2026-12-08)
 (own image, docker/postgres/: official image pinned by digest
 + PGDG; SQLite only for local parity testing) + nginx
 (Alpine). Versions verified 2026-11-10 — Packagist for

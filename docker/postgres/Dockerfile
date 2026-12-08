@@ -8,11 +8,14 @@
 # stock postgres-ssl:18 image does carry pgvector, but the exact
 # Postgres and pgvector pairing inside it drifts as Railway updates
 # the image, so this template builds its own database image instead: the official
-# PostgreSQL 18 image plus pgvector from PGDG, the PostgreSQL
-# project's own apt repository (already configured inside the
-# official image, scoped to PostgreSQL 18). Versions are pinned
-# exactly; a patch release is a deliberate bump of those pins,
-# never a silent drift.
+# PostgreSQL 18 image plus pgvector 1.0.0 built from the official
+# v1.0.0 tag (released 2026-12-08). PGDG, the PostgreSQL project's
+# own apt repository, had no 1.0.0 package on 2026-12-08 (newest
+# was 0.8.7), so the extension is compiled from the tagged source
+# and pinned by the build gate below; switch back to the PGDG apt
+# pin when PGDG publishes 1.0.0. Versions are pinned exactly; a
+# patch release is a deliberate bump of those pins, never a silent
+# drift.
 #
 # Existing deployments are protected by construction:
 # - Same major version (18) as the stock image it replaces, so
@@ -31,20 +34,32 @@
 
 FROM postgres:18.7@sha256:eb63372c1e05c755f55fa30cbd07aecc443676fc6c0fa90b9002d01537841e1a
 
-# pgvector from PGDG, pinned exactly. The official image already
-# trusts the PGDG repository; no key or source setup is needed.
-# openssl generates the self-signed TLS certificate at first
-# init (see initdb.d/20-ssl-certs.sh).
+# pgvector 1.0.0 from the official v1.0.0 tag, compiled against
+# PostgreSQL 18. Build tools are purged in the same layer so the
+# runtime image carries no compiler. openssl generates the
+# self-signed TLS certificate at first init (see
+# initdb.d/20-ssl-certs.sh).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        postgresql-18-pgvector=0.8.7-1.pgdg13+2 \
+        build-essential \
+        ca-certificates \
+        git \
         openssl \
+        postgresql-server-dev-18 \
+    && git clone --branch v1.0.0 --depth 1 https://github.com/pgvector/pgvector.git /tmp/pgvector \
+    && make -C /tmp/pgvector \
+    && make -C /tmp/pgvector install \
+    && rm -rf /tmp/pgvector \
+    && apt-get purge -y --auto-remove \
+        build-essential \
+        git \
+        postgresql-server-dev-18 \
     && rm -rf /var/lib/apt/lists/*
 
 # Fail the BUILD, not the deploy, if the stack is not exactly
 # what this template promises.
 RUN postgres --version | grep -q 'PostgreSQL) 18.7' \
-    && grep -q "default_version = '0.8.7'" /usr/share/postgresql/18/extension/vector.control \
+    && grep -q "default_version = '1.0.0'" /usr/share/postgresql/18/extension/vector.control \
     && openssl version > /dev/null
 
 # Pin the data directory to the layout existing deployments
